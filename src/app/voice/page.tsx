@@ -68,7 +68,7 @@ export default function VoicePage() {
     <ChatShell
       label="Speech to text + text to speech"
       title="Voice Chatbot"
-      description="Chatbot giọng nói dùng khả năng của trình duyệt để chuyển lời nói thành văn bản, gửi văn bản tới Claude, rồi đọc câu trả lời bằng text-to-speech."
+      description="Chatbot giọng nói dùng khả năng của trình duyệt để chuyển lời nói thành văn bản, gửi văn bản tới Gemini, rồi đọc câu trả lời bằng text-to-speech."
       flow={["Ghi âm và lấy transcript", "Gửi transcript tới LLM", "Đọc câu trả lời"]}
       messages={messages}
       isLoading={isLoading}

@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     const answer = await generateAskAnswer(messages);
     return NextResponse.json({ answer });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Không thể gọi Claude API.";
+    const message = error instanceof Error ? error.message : "Không thể gọi Gemini API.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

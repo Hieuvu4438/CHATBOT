@@ -45,7 +45,7 @@ export default function AskPage() {
     <ChatShell
       label="Text Q&A"
       title="Asking Chatbot"
-      description="Chatbot hỏi đáp cơ bản: người dùng nhập câu hỏi, server gọi Claude, sau đó giao diện hiển thị câu trả lời. Đây là nền tảng cho các chế độ còn lại."
+      description="Chatbot hỏi đáp cơ bản: người dùng nhập câu hỏi, server gọi Gemini, sau đó giao diện hiển thị câu trả lời. Đây là nền tảng cho các chế độ còn lại."
       flow={["Nhập câu hỏi", "Gọi API LLM", "Hiển thị câu trả lời"]}
       messages={messages}
       isLoading={isLoading}
@@ -55,7 +55,7 @@ export default function AskPage() {
           <p className="text-sm font-bold uppercase tracking-[0.3em] text-blue-200">How it works</p>
           <div className="mt-5 space-y-4 text-sm leading-6 text-slate-300">
             <p>1. Frontend giữ lịch sử chat trong state.</p>
-            <p>2. `/api/ask` nhận messages và gọi Claude ở server.</p>
+            <p>2. `/api/ask` nhận messages và gọi Gemini ở server.</p>
             <p>3. API key chỉ nằm trong `.env.local`, không lộ ra browser.</p>
           </div>
         </div>

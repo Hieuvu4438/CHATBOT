@@ -1,7 +1,7 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { GoogleGenAI, type Content } from "@google/genai";
 import type { ChatMessage } from "@/lib/types";
 
-const MODEL = "claude-opus-4-7";
+const MODEL = "gemini-2.5-flash";
 
 const ASKING_SYSTEM_PROMPT = `Bạn là trợ lý chatbot demo cho sinh viên.
 Trả lời ngắn gọn, dễ hiểu, ưu tiên tiếng Việt nếu người dùng dùng tiếng Việt.
@@ -17,51 +17,45 @@ Giải thích kết quả dựa trên tool trace đã được cung cấp.
 Trả lời ngắn gọn, rõ ràng, và nêu tool đã giúp gì khi có tool result.`;
 
 function getClient() {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    throw new Error("Missing ANTHROPIC_API_KEY. Hãy tạo file .env.local và thêm API key để gọi Claude.");
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("Missing GEMINI_API_KEY. Hãy tạo file .env.local và thêm API key để gọi Gemini.");
   }
 
-  return new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  return new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 }
 
-function toAnthropicMessages(messages: ChatMessage[]): Anthropic.MessageParam[] {
+function toGeminiContents(messages: ChatMessage[]): Content[] {
   return messages
     .filter((message) => message.role === "user" || message.role === "assistant")
     .map((message) => ({
-      role: message.role as "user" | "assistant",
-      content: message.content,
+      role: message.role === "assistant" ? "model" : "user",
+      parts: [{ text: message.content }],
     }));
 }
 
-function extractText(response: Anthropic.Message) {
-  return response.content
-    .filter((block) => block.type === "text")
-    .map((block) => block.text)
-    .join("\n")
-    .trim();
-}
-
-async function createMessage(systemPrompt: string, messages: Anthropic.MessageParam[], maxTokens = 1200) {
+async function createMessage(systemPrompt: string, contents: Content[], maxTokens = 1200) {
   const client = getClient();
-  const response = await client.messages.create({
+  const response = await client.models.generateContent({
     model: MODEL,
-    max_tokens: maxTokens,
-    system: [{ type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } }],
-    messages,
+    contents,
+    config: {
+      systemInstruction: systemPrompt,
+      maxOutputTokens: maxTokens,
+    },
   });
 
-  return extractText(response) || "Claude không trả về nội dung văn bản.";
+  return response.text?.trim() || "Gemini không trả về nội dung văn bản.";
 }
 
 export async function generateAskAnswer(messages: ChatMessage[]) {
-  return createMessage(ASKING_SYSTEM_PROMPT, toAnthropicMessages(messages));
+  return createMessage(ASKING_SYSTEM_PROMPT, toGeminiContents(messages));
 }
 
 export async function generateRagAnswer(question: string, context: string) {
   return createMessage(RAG_SYSTEM_PROMPT, [
     {
       role: "user",
-      content: `Context truy xuất được:\n${context}\n\nCâu hỏi: ${question}`,
+      parts: [{ text: `Context truy xuất được:\n${context}\n\nCâu hỏi: ${question}` }],
     },
   ]);
 }
@@ -70,7 +64,7 @@ export async function generateAgentAnswer(question: string, toolTrace: string) {
   return createMessage(AGENT_SYSTEM_PROMPT, [
     {
       role: "user",
-      content: `Yêu cầu người dùng: ${question}\n\nTool trace:\n${toolTrace || "Không cần dùng tool."}`,
+      parts: [{ text: `Yêu cầu người dùng: ${question}\n\nTool trace:\n${toolTrace || "Không cần dùng tool."}` }],
     },
   ]);
 }
