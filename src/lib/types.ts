@@ -11,10 +11,14 @@ export type RetrievedSource = {
   title: string;
   content: string;
   score: number;
+  matchedTerms: string[];
+  citation: number;
 };
 
 export type AgentStep = {
   tool: string;
+  label: string;
+  reason?: string;
   input: unknown;
   output: string;
 };

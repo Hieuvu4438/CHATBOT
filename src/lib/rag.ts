@@ -29,9 +29,13 @@ function tokenize(text: string) {
     .filter((word) => word.length > 1 && !stopWords.has(word));
 }
 
-function scoreItem(queryTokens: string[], item: KnowledgeItem) {
+function getMatchedTerms(queryTokens: string[], item: KnowledgeItem) {
   const documentTokens = new Set(tokenize(`${item.title} ${item.content}`));
-  return queryTokens.reduce((score, token) => score + (documentTokens.has(token) ? 1 : 0), 0);
+  return queryTokens.filter((token) => documentTokens.has(token));
+}
+
+function scoreItem(queryTokens: string[], item: KnowledgeItem) {
+  return getMatchedTerms(queryTokens, item).length;
 }
 
 export function retrieveSources(query: string, limit = 3): RetrievedSource[] {
@@ -39,16 +43,24 @@ export function retrieveSources(query: string, limit = 3): RetrievedSource[] {
   if (queryTokens.length === 0) return [];
 
   return knowledgeBase
-    .map((item) => ({ ...item, score: scoreItem(queryTokens, item) }))
+    .map((item) => ({
+      ...item,
+      score: scoreItem(queryTokens, item),
+      matchedTerms: getMatchedTerms(queryTokens, item),
+    }))
     .filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score)
-    .slice(0, limit);
+    .slice(0, limit)
+    .map((item, index) => ({ ...item, citation: index + 1 }));
 }
 
 export function formatSourcesForPrompt(sources: RetrievedSource[]) {
   if (sources.length === 0) return "Không tìm thấy nguồn phù hợp trong knowledge base demo.";
 
   return sources
-    .map((source, index) => `[${index + 1}] ${source.title}\n${source.content}`)
+    .map(
+      (source) =>
+        `[${source.citation}] ${source.title}\nMatched terms: ${source.matchedTerms.join(", ") || "không có"}\n${source.content}`,
+    )
     .join("\n\n");
 }

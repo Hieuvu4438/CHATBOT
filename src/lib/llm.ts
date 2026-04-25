@@ -10,11 +10,14 @@ Nếu câu hỏi liên quan tới dự án, giải thích theo hướng dễ thu
 const RAG_SYSTEM_PROMPT = `Bạn là chatbot RAG demo cho sinh viên.
 Chỉ dùng context được cung cấp để trả lời phần kiến thức cụ thể.
 Nếu context không đủ, nói rõ rằng dữ liệu demo chưa có thông tin đó.
+Khi dùng source, ưu tiên trích số nguồn dạng [1], [2], [3] trong câu trả lời.
 Trả lời ngắn gọn, dễ hiểu, và phù hợp để thuyết trình.`;
 
 const AGENT_SYSTEM_PROMPT = `Bạn là chatbot Agent demo cho sinh viên.
 Giải thích kết quả dựa trên tool trace đã được cung cấp.
-Trả lời ngắn gọn, rõ ràng, và nêu tool đã giúp gì khi có tool result.`;
+Nếu có tool, nói rõ tool nào đã hỗ trợ và vì sao nó phù hợp với yêu cầu.
+Nếu không có tool, nói rõ đây là câu trả lời kiểu chatbot thường.
+Trả lời ngắn gọn, rõ ràng, và dễ thuyết trình.`;
 
 function getClient() {
   if (!process.env.GEMINI_API_KEY) {

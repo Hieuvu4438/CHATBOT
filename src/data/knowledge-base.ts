@@ -41,4 +41,22 @@ export const knowledgeBase: KnowledgeItem[] = [
     content:
       "Dự án này hướng tới báo cáo thuyết trình cho sinh viên, nên ưu tiên giao diện rõ ràng, flow dễ giải thích và code vừa đủ. Bốn chế độ chatbot được tách riêng để dễ so sánh.",
   },
+  {
+    id: "rag-vs-chatbot",
+    title: "Khác nhau giữa chatbot thường và RAG",
+    content:
+      "Chatbot thường trả lời trực tiếp từ mô hình. RAG thêm bước truy xuất tài liệu trước khi trả lời, nên người xem có thể kiểm tra nguồn nào đã được dùng.",
+  },
+  {
+    id: "agent-vs-chatbot",
+    title: "Khác nhau giữa chatbot thường và Agent",
+    content:
+      "Agent không chỉ sinh văn bản mà còn quyết định khi nào nên dùng tool để hoàn thành tác vụ. Điểm quan trọng của demo là hiển thị rõ step chọn tool và kết quả tool.",
+  },
+  {
+    id: "presentation-tip",
+    title: "Cách thuyết trình website demo",
+    content:
+      "Khi demo, nên bắt đầu từ Asking chatbot để làm baseline, sau đó chuyển sang Voice, RAG và Agent để chỉ ra phần khác biệt. Với RAG hãy chỉ vào source panel, với Agent hãy chỉ vào tool trace.",
+  },
 ];

@@ -15,7 +15,14 @@ export async function POST(request: Request) {
     const toolTrace = `${formatAgentSteps(toolResult.steps)}\n\nGợi ý trả lời: ${toolResult.answerHint}`;
     const answer = await generateAgentAnswer(question, toolTrace);
 
-    return NextResponse.json({ answer, steps: toolResult.steps });
+    return NextResponse.json({
+      answer,
+      steps: toolResult.steps,
+      executionNote:
+        toolResult.steps.length > 0
+          ? `Agent đã dùng ${toolResult.steps.length} tool step để xử lý yêu cầu.`
+          : "Yêu cầu này không cần tool, agent trả lời như chatbot thường.",
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Không thể xử lý Agent request.";
     return NextResponse.json({ error: message }, { status: 500 });
