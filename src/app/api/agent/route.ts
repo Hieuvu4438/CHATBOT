@@ -13,10 +13,11 @@ export async function POST(request: Request) {
 
     const toolResult = runDemoTool(question);
     const toolTrace = `${formatAgentSteps(toolResult.steps)}\n\nGợi ý trả lời: ${toolResult.answerHint}`;
-    const answer = await generateAgentAnswer(question, toolTrace);
+    const result = await generateAgentAnswer(question, toolTrace);
 
     return NextResponse.json({
-      answer,
+      answer: result.answer,
+      stats: result.stats,
       steps: toolResult.steps,
       executionNote:
         toolResult.steps.length > 0

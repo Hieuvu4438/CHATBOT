@@ -12,8 +12,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Vui lòng nhập câu hỏi trước khi gửi." }, { status: 400 });
     }
 
-    const answer = await generateAskAnswer(messages);
-    return NextResponse.json({ answer });
+    const result = await generateAskAnswer(messages);
+    return NextResponse.json({ answer: result.answer, stats: result.stats });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Không thể gọi Gemini API.";
     return NextResponse.json({ error: message }, { status: 500 });

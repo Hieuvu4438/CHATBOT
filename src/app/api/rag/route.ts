@@ -13,10 +13,11 @@ export async function POST(request: Request) {
 
     const sources = retrieveSources(question);
     const context = formatSourcesForPrompt(sources);
-    const answer = await generateRagAnswer(question, context);
+    const result = await generateRagAnswer(question, context);
 
     return NextResponse.json({
-      answer,
+      answer: result.answer,
+      stats: result.stats,
       sources,
       retrievalNote:
         sources.length > 0

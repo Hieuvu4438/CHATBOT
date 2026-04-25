@@ -38,6 +38,7 @@ function toGeminiContents(messages: ChatMessage[]): Content[] {
 
 async function createMessage(systemPrompt: string, contents: Content[], maxTokens = 1200) {
   const client = getClient();
+  const startTime = Date.now();
   const response = await client.models.generateContent({
     model: MODEL,
     contents,
@@ -46,8 +47,17 @@ async function createMessage(systemPrompt: string, contents: Content[], maxToken
       maxOutputTokens: maxTokens,
     },
   });
+  const endTime = Date.now();
 
-  return response.text?.trim() || "Gemini không trả về nội dung văn bản.";
+  const answer = response.text?.trim() || "Gemini không trả về nội dung văn bản.";
+  const stats = {
+    latencyMs: endTime - startTime,
+    inputTokens: response.usageMetadata?.promptTokenCount || 0,
+    outputTokens: response.usageMetadata?.candidatesTokenCount || 0,
+    model: MODEL,
+  };
+
+  return { answer, stats };
 }
 
 export async function generateAskAnswer(messages: ChatMessage[]) {

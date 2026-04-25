@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";import { ChatShell } from "@/components/ChatShell";
 import { useSpeech } from "@/hooks/useSpeech";
-import type { ChatMessage } from "@/lib/types";
+import type { ChatMessage, GenerationStats } from "@/lib/types";
 
 type AzureSpeechModule = typeof import("microsoft-cognitiveservices-speech-sdk");
 type AzureSpeechRecognizer = import("microsoft-cognitiveservices-speech-sdk").SpeechRecognizer;
@@ -13,8 +13,8 @@ const suggestions = [
   "Tóm tắt website demo này trong 3 ý ngắn.",
 ];
 
-function createMessage(role: ChatMessage["role"], content: string): ChatMessage {
-  return { id: crypto.randomUUID(), role, content };
+function createMessage(role: ChatMessage["role"], content: string, stats?: GenerationStats): ChatMessage {
+  return { id: crypto.randomUUID(), role, content, stats };
 }
 
 export default function VoicePage() {
@@ -58,8 +58,8 @@ export default function VoicePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: nextMessages }),
       });
-      const data = (await response.json()) as { answer?: string; error?: string };
-      setMessages((current) => [...current, createMessage("assistant", data.answer ?? data.error ?? "Có lỗi xảy ra.")]);
+      const data = (await response.json()) as { answer?: string; error?: string; stats?: GenerationStats };
+      setMessages((current) => [...current, createMessage("assistant", data.answer ?? data.error ?? "Có lỗi xảy ra.", data.stats)]);
     } catch {
       setMessages((current) => [...current, createMessage("assistant", "Không thể kết nối tới API route.")]);
     } finally {
@@ -233,14 +233,14 @@ export default function VoicePage() {
         </div>
       }
     >
-      <div className="rounded-[1.9rem] border border-emerald-100 bg-white/70 p-5 shadow-[0_24px_80px_rgba(16,185,129,0.08)]">
+      <div className="rounded-[1.9rem] border border-white/10 bg-black/40 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.3)] backdrop-blur-xl">
         <div className="flex flex-wrap gap-2">
           {suggestions.map((suggestion) => (
             <button
               key={suggestion}
               type="button"
               onClick={() => setDraft(suggestion)}
-              className="rounded-full border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+              className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-emerald-400 transition hover:bg-emerald-500/20"
             >
               {suggestion}
             </button>
@@ -252,7 +252,7 @@ export default function VoicePage() {
             type="button"
             onClick={startAzureListening}
             disabled={isAzureListening}
-            className="rounded-2xl bg-emerald-600 px-4 py-2 font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+            className="rounded-2xl bg-emerald-600 px-4 py-2 font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500 hover:bg-emerald-500 transition"
           >
             Start Azure STT
           </button>
@@ -260,7 +260,7 @@ export default function VoicePage() {
             type="button"
             onClick={stopAzureListening}
             disabled={!isAzureListening}
-            className="rounded-2xl bg-slate-900 px-4 py-2 font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+            className="rounded-2xl bg-white/10 px-4 py-2 font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500 hover:bg-white/20 transition"
           >
             Stop Azure STT
           </button>
@@ -268,7 +268,7 @@ export default function VoicePage() {
             type="button"
             onClick={browserSpeech.start}
             disabled={!browserSpeech.isSupported || browserSpeech.isListening}
-            className="rounded-2xl bg-white px-4 py-2 font-bold text-slate-900 ring-1 ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+            className="rounded-2xl border border-white/10 bg-black/40 px-4 py-2 font-bold text-slate-200 disabled:cursor-not-allowed disabled:bg-slate-900 disabled:text-slate-600 hover:bg-white/10 transition"
           >
             Browser fallback STT
           </button>
@@ -276,7 +276,7 @@ export default function VoicePage() {
             type="button"
             onClick={browserSpeech.stop}
             disabled={!browserSpeech.isListening}
-            className="rounded-2xl bg-white px-4 py-2 font-bold text-slate-900 ring-1 ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+            className="rounded-2xl border border-white/10 bg-black/40 px-4 py-2 font-bold text-slate-200 disabled:cursor-not-allowed disabled:bg-slate-900 disabled:text-slate-600 hover:bg-white/10 transition"
           >
             Stop fallback
           </button>
@@ -284,30 +284,30 @@ export default function VoicePage() {
             type="button"
             onClick={sendDraft}
             disabled={!draft.trim() || isLoading}
-            className="rounded-2xl bg-blue-600 px-4 py-2 font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+            className="rounded-2xl bg-blue-600 px-4 py-2 font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500 hover:bg-blue-500 transition"
           >
             Send transcript
           </button>
-          <button type="button" onClick={speakLastAnswer} className="rounded-2xl bg-amber-500 px-4 py-2 font-bold text-white">
+          <button type="button" onClick={speakLastAnswer} className="rounded-2xl bg-amber-500 px-4 py-2 font-bold text-white hover:bg-amber-400 transition">
             Speak last answer
           </button>
-          <button type="button" onClick={stopSpeaking} className="rounded-2xl bg-rose-500 px-4 py-2 font-bold text-white">
+          <button type="button" onClick={stopSpeaking} className="rounded-2xl bg-rose-500 px-4 py-2 font-bold text-white hover:bg-rose-400 transition">
             Stop speaking
           </button>
         </div>
 
         <div className="mt-4 grid gap-3 md:grid-cols-3">
-          <div className="rounded-[1.4rem] bg-slate-50 p-4">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">STT status</p>
-            <p className="mt-2 font-semibold text-slate-800">{sttStatus}</p>
+          <div className="rounded-[1.4rem] border border-white/5 bg-white/5 p-4">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">STT status</p>
+            <p className="mt-2 font-semibold text-slate-200">{sttStatus}</p>
           </div>
-          <div className="rounded-[1.4rem] bg-slate-50 p-4">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">TTS status</p>
-            <p className="mt-2 font-semibold text-slate-800">{ttsStatus}</p>
+          <div className="rounded-[1.4rem] border border-white/5 bg-white/5 p-4">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">TTS status</p>
+            <p className="mt-2 font-semibold text-slate-200">{ttsStatus}</p>
           </div>
-          <div className="rounded-[1.4rem] bg-slate-50 p-4">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Fallback support</p>
-            <p className="mt-2 font-semibold text-slate-800">{browserSpeech.isSupported ? "Browser STT available" : "Typed fallback only"}</p>
+          <div className="rounded-[1.4rem] border border-white/5 bg-white/5 p-4">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Fallback support</p>
+            <p className="mt-2 font-semibold text-slate-200">{browserSpeech.isSupported ? "Browser STT available" : "Typed fallback only"}</p>
           </div>
         </div>
 
@@ -316,7 +316,7 @@ export default function VoicePage() {
           onChange={(event) => setDraft(event.target.value)}
           placeholder="Transcript Azure STT hoặc browser fallback sẽ hiện ở đây. Bạn cũng có thể gõ trực tiếp để demo."
           rows={4}
-          className="mt-4 w-full resize-none rounded-[1.4rem] border border-emerald-100 bg-white px-4 py-3 text-slate-900 outline-none focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100"
+          className="mt-4 w-full resize-none rounded-[1.4rem] border border-white/10 bg-white/5 px-4 py-3 text-white outline-none focus:border-emerald-500 focus:bg-white/10 focus:ring-4 focus:ring-emerald-500/20"
         />
         {(voiceError || !browserSpeech.isSupported) && (
           <p className="mt-3 text-sm font-medium text-rose-600">

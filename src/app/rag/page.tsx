@@ -4,10 +4,10 @@ import { useState } from "react";
 import { ChatInput } from "@/components/ChatInput";
 import { ChatShell } from "@/components/ChatShell";
 import { SourceList } from "@/components/SourceList";
-import type { ChatMessage, RetrievedSource } from "@/lib/types";
+import type { ChatMessage, RetrievedSource, GenerationStats } from "@/lib/types";
 
-function createMessage(role: ChatMessage["role"], content: string): ChatMessage {
-  return { id: crypto.randomUUID(), role, content };
+function createMessage(role: ChatMessage["role"], content: string, stats?: GenerationStats): ChatMessage {
+  return { id: crypto.randomUUID(), role, content, stats };
 }
 
 const suggestions = [
@@ -38,11 +38,12 @@ export default function RagPage() {
         sources?: RetrievedSource[];
         retrievalNote?: string;
         error?: string;
+        stats?: GenerationStats;
       };
 
       setSources(data.sources ?? []);
       setRetrievalNote(data.retrievalNote ?? "");
-      setMessages((current) => [...current, createMessage("assistant", data.answer ?? data.error ?? "Có lỗi xảy ra.")]);
+      setMessages((current) => [...current, createMessage("assistant", data.answer ?? data.error ?? "Có lỗi xảy ra.", data.stats)]);
     } catch {
       setMessages((current) => [...current, createMessage("assistant", "Không thể kết nối tới RAG API route.")]);
     } finally {

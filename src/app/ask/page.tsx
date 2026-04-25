@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { ChatInput } from "@/components/ChatInput";
 import { ChatShell } from "@/components/ChatShell";
-import type { ChatMessage } from "@/lib/types";
+import type { ChatMessage, GenerationStats } from "@/lib/types";
 
-function createMessage(role: ChatMessage["role"], content: string): ChatMessage {
+function createMessage(role: ChatMessage["role"], content: string, stats?: GenerationStats): ChatMessage {
   return {
     id: crypto.randomUUID(),
     role,
     content,
+    stats,
   };
 }
 
@@ -28,11 +29,11 @@ export default function AskPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: nextMessages }),
       });
-      const data = (await response.json()) as { answer?: string; error?: string };
+      const data = (await response.json()) as { answer?: string; error?: string; stats?: GenerationStats };
 
       setMessages((current) => [
         ...current,
-        createMessage(response.ok ? "assistant" : "assistant", data.answer ?? data.error ?? "Có lỗi xảy ra."),
+        createMessage(response.ok ? "assistant" : "assistant", data.answer ?? data.error ?? "Có lỗi xảy ra.", data.stats),
       ]);
     } catch {
       setMessages((current) => [...current, createMessage("assistant", "Không thể kết nối tới API route.")]);

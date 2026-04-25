@@ -4,6 +4,7 @@ export type ChatMessage = {
   id: string;
   role: ChatRole;
   content: string;
+  stats?: GenerationStats;
 };
 
 export type RetrievedSource = {
@@ -21,4 +22,11 @@ export type AgentStep = {
   reason?: string;
   input: unknown;
   output: string;
+};
+
+export type GenerationStats = {
+  latencyMs: number;
+  inputTokens: number;
+  outputTokens: number;
+  model: string;
 };

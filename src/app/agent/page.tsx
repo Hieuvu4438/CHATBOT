@@ -4,10 +4,10 @@ import { useState } from "react";
 import { AgentStepList } from "@/components/AgentStepList";
 import { ChatInput } from "@/components/ChatInput";
 import { ChatShell } from "@/components/ChatShell";
-import type { AgentStep, ChatMessage } from "@/lib/types";
+import type { AgentStep, ChatMessage, GenerationStats } from "@/lib/types";
 
-function createMessage(role: ChatMessage["role"], content: string): ChatMessage {
-  return { id: crypto.randomUUID(), role, content };
+function createMessage(role: ChatMessage["role"], content: string, stats?: GenerationStats): ChatMessage {
+  return { id: crypto.randomUUID(), role, content, stats };
 }
 
 const suggestions = [
@@ -38,11 +38,12 @@ export default function AgentPage() {
         steps?: AgentStep[];
         executionNote?: string;
         error?: string;
+        stats?: GenerationStats;
       };
 
       setSteps(data.steps ?? []);
       setExecutionNote(data.executionNote ?? "");
-      setMessages((current) => [...current, createMessage("assistant", data.answer ?? data.error ?? "Có lỗi xảy ra.")]);
+      setMessages((current) => [...current, createMessage("assistant", data.answer ?? data.error ?? "Có lỗi xảy ra.", data.stats)]);
     } catch {
       setMessages((current) => [...current, createMessage("assistant", "Không thể kết nối tới Agent API route.")]);
     } finally {
